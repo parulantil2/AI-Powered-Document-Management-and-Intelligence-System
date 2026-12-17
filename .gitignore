@@ -1,0 +1,24 @@
+# Environment variables
+.env
+**/.env
+
+# Python virtual environment
+venv/
+**/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# React
+node_modules/
+dist/
+
+# Uploaded files
+uploads/
+
+# Vector database
+chroma_db/
+
+# Test cache
+.pytest_cache/
