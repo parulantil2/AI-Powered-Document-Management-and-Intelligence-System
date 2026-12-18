@@ -1,10 +1,9 @@
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 
-from sqlalchemy.orm import Session
-from sqlalchemy import text
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import get_db
+from app.api.routes import auth, users
 
 
 app = FastAPI(
@@ -14,7 +13,26 @@ app = FastAPI(
 )
 
 
-# ROOT ENDPOINT
+# React frontend connection
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"]
+)
+
+
+# Register authentication routes
+app.include_router(auth.router)
+
+# Register user routes
+app.include_router(users.router)
+
+
+# Root endpoint
 @app.get("/")
 def home():
 
@@ -24,22 +42,10 @@ def home():
     }
 
 
-# APPLICATION HEALTH CHECK
+# Health endpoint
 @app.get("/health")
 def health_check():
 
     return {
-        "status": "healthy"
-    }
-
-
-# DATABASE HEALTH CHECK
-@app.get("/health/db")
-def database_health(db: Session = Depends(get_db)):
-
-    db.execute(text("SELECT 1"))
-
-    return {
-        "database": "connected",
         "status": "healthy"
     }
